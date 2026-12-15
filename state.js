@@ -60,7 +60,10 @@
       known:['cordon','rookie','checkpoint','garbage'], visited:['cordon'], seenEvents:[], recentEvents:[], takenCaches:[], explores:{},expedition:window.ZoneRPGExpedition.empty(),lastExpedition:null,discoveredEnemies:[],discoveredArtifacts:[],npcMemory:{},factionMembership:null,worldClock:0,worldEvents:[],explorationCount:0,explorationActive:false,explorationOriginLocationId:null,explorationSessionDepth:0,eventXPClaims:[],backgroundInteractions:[],knowledge:[],
       worldFlags:{quietWellMedicalCrateFound:false,documentsFound:false,stationOpen:false,hatchOpened:false,pigGiftClaimed:false}, travelTo:null, event:null, combat:null,
       log:['Ты входишь в Зону. На Кордоне ещё можно передумать.'], rumors:[], heardRumors:[], rumorVisit:{location:'cordon',heard:false}, tutorial:window.ZoneRPGOnboarding.fresh(), settings:{musicVolume:1,effectsVolume:1,tutorialHints:true,muted:false,scale:1,reduceMotion:false,music:true,sfx:true,volume:.35,autoTurnInQuests:false},
-      statistics:{earnings:0,artifacts:0,kills:0,quests:0}
+      statistics:{earnings:0,artifacts:0,kills:0,quests:0},
+      weather:window.ZoneRPGExpansion.weatherFresh(backgroundId), mutation:window.ZoneRPGExpansion.mutationFresh(),
+      weaponMods:{}, rareExpeditions:{available:[],completed:[]}, missingExpedition:{chapter:0,flags:[],clues:[]},
+      cloudSync:{status:'offline',lastSyncedAt:null,conflict:null}
     };
     const background=BACKGROUNDS[state.backgroundId];state.attributePoints=background.points||0;
     state.startingLocation=background.startLocation;state.initialReputationModifiers={...(background.reputation||{})};if(state.backgroundId==='rookie'){state.reputation.loners=0;state.reputation.bandits=0;state.reputation.military=0;}
@@ -229,6 +232,12 @@
     base.npcMemory={};if(input.npcMemory&&typeof input.npcMemory==='object')for(const [id,m]of Object.entries(input.npcMemory))if(world.people[id]&&m&&typeof m==='object')base.npcMemory[id]={visits:clamp(m.visits,0,999999,0),lastSeen:clamp(m.lastSeen,0,999999,0),care:clamp(m.care,0,999999,0),lastCareClock:clamp(m.lastCareClock,-1,999999,-1)};
     base.factionMembership=world.factions[input.factionMembership]?.joinable?input.factionMembership:null;
     base.worldClock=clamp(input.worldClock,0,999999,0);
+    base.weather=window.ZoneRPGExpansion.weatherNormalize(input.weather,base.player.location);
+    base.mutation=window.ZoneRPGExpansion.mutationNormalize(input.mutation);
+    base.weaponMods=input.weaponMods&&typeof input.weaponMods==='object'&&!Array.isArray(input.weaponMods)?Object.fromEntries(Object.entries(input.weaponMods).filter(([id,mods])=>typeof id==='string'&&mods&&typeof mods==='object')):{};
+    const rawRare=input.rareExpeditions&&typeof input.rareExpeditions==='object'?input.rareExpeditions:{};base.rareExpeditions={available:Array.isArray(rawRare.available)?[...new Set(rawRare.available.filter(id=>window.ZoneRPGExpansion.RARE_EXPEDITIONS.some(x=>x.id===id)))]:[],completed:Array.isArray(rawRare.completed)?[...new Set(rawRare.completed.filter(id=>window.ZoneRPGExpansion.RARE_EXPEDITIONS.some(x=>x.id===id)))]:[]};
+    const rawMissing=input.missingExpedition&&typeof input.missingExpedition==='object'?input.missingExpedition:{};base.missingExpedition={chapter:clamp(rawMissing.chapter,0,5,0),flags:Array.isArray(rawMissing.flags)?[...new Set(rawMissing.flags.filter(x=>typeof x==='string'))].slice(-30):[],clues:Array.isArray(rawMissing.clues)?[...new Set(rawMissing.clues.filter(x=>typeof x==='string'))].slice(-30):[]};
+    const rawCloud=input.cloudSync&&typeof input.cloudSync==='object'?input.cloudSync:{};base.cloudSync={status:['offline','ready','signed-in','syncing','synced','error'].includes(rawCloud.status)?rawCloud.status:'offline',lastSyncedAt:typeof rawCloud.lastSyncedAt==='string'?rawCloud.lastSyncedAt:null,conflict:rawCloud.conflict&&typeof rawCloud.conflict==='object'?rawCloud.conflict:null};
     base.worldEvents=Array.isArray(input.worldEvents)?input.worldEvents.filter(x=>world.worldEvents?.some(d=>d.id===x.id)&&Number.isFinite(x.endsAt)&&x.endsAt>base.worldClock).map(x=>({id:x.id,endsAt:x.endsAt})).slice(-5):[];
     base.worldState=window.ZoneRPGLiving.normalize(input.worldState,base);base.traderStocks=window.ZoneRPGShops.normalize(input.traderStocks,base);
     base.zoneStory=window.ZoneRPGZone.normalize(input.zoneStory);

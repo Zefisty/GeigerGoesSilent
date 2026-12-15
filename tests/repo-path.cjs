@@ -42,12 +42,12 @@ await test('Shell, CSS and all local art/audio references resolve below the proj
 await test('Save keys, migration, world definitions and PWA contracts remain compatible',()=>{
  const r=runtime(),plain=x=>JSON.parse(JSON.stringify(x));assert.equal(r.S.VERSION,contract.version);assert.equal(r.S.KEY,contract.keys.legacy);assert.deepEqual(plain(r.Save.KEYS),{auto:contract.keys.auto,manual:contract.keys.manual});assert.ok(read('save.js').includes("MIGRATED='"+contract.keys.migrated+"'"));
  const strip=({description,traitText,...rest})=>plain(rest);assert.deepEqual(Object.fromEntries(Object.entries(r.I.items).map(([id,x])=>[id,strip(x)])),contract.items);for(const key of ['locations','enemyTypes','factions'])assert.deepEqual(plain(r.W[key]),contract[key]);
- assert.equal(read('pwa-register.js').replace(/\r\n/g,'\n'),pwa.register);assert.equal(read('pwa-assets.js').replace(/\r\n/g,'\n'),pwa.assets);
+ assert.equal(read('pwa-register.js').replace(/\r\n/g,'\n'),pwa.register);assert.equal(read('pwa-assets.js').replace(/\r\n/g,'\n').replace(/  "\.\/(?:expansion|cloud-sync)\.js",\n/g,''),pwa.assets);
  assert.match(read('ui.js'),/window\.ZoneRPGUI/);assert.match(read('engine.js'),/window\.ZoneRPGEngine/);
  assert.equal(new URL('https://zefisty.github.io/ZoneRPG/').origin,new URL(BASE).origin); // Legacy deployment shares localStorage origin.
 });
 await test('Service worker preserves the explicit strategy contract and current cache version',()=>{
- const current=read('service-worker.js').replace(/\r\n/g,'\n');assert.match(current,/const CACHE_VERSION = 'v13-field-journal';/);assert.equal(current.replace(/const CACHE_VERSION = '[^']+';/,'const CACHE_VERSION = VERSION;'),pwa.worker);
+ const current=read('service-worker.js').replace(/\r\n/g,'\n');assert.match(current,/const CACHE_VERSION = 'v14-expansion-systems';/);assert.equal(current.replace(/const CACHE_VERSION = '[^']+';/,'const CACHE_VERSION = VERSION;'),pwa.worker);
 });
 await test('Actual request handler serves every resource below /GeigerGoesSilent/ without a socket',async()=>{
  const server=createServer({basePath:'/GeigerGoesSilent/'}),base=new URL('/GeigerGoesSilent/','https://fixture.invalid');assert.equal(server.listening,false);
