@@ -2,6 +2,8 @@
 
 Geiger Goes Silent by Zefisty — бесплатная браузерная survival RPG об аномальной зоне отчуждения. Вылазки, группировки, артефакты, радиация и бои сочетаются со слухами, живым миром, личными историями и главным расследованием вокруг «Рубежа-6». Игра работает как статический сайт без серверной части.
 
+История релизов: [CHANGELOG.md](CHANGELOG.md).
+
 [Играть в Geiger Goes Silent](https://zefisty.github.io/GeigerGoesSilent/) · [Репозиторий GitHub](https://github.com/Zefisty/GeigerGoesSilent)
 
 ## Статус переименования репозитория

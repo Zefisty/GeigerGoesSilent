@@ -55,7 +55,7 @@ test('Shipped render path has one header implementation and no generated CSS Z',
  let headers=0;
  for(const file of scripts){const source=read(file);headers+=(source.match(/<header class="topbar">/g)||[]).length;assert.doesNotMatch(source,/>\s*Z\s*</);}
  assert.equal(headers,1);
- assert.match(read('game.js'),/ZoneRPGUI\.render\(engine\.getState\(\)\)/);
+ assert.match(read('game.js'),/ZoneRPGUI\.render\(s\)/);
  assert.match(read('ui.js'),/function gameScreen[\s\S]*?\$\{head\(s\)\}/);
  const css=read('style.css').replace(/\\([0-9a-f]{1,6})\s?/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)));
  assert.doesNotMatch(css,/content\s*:\s*['"]\s*Z\s*['"]/i);

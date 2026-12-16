@@ -40,7 +40,7 @@
   Object.assign(BACKGROUNDS.hunter,{items:{bread:2,ammo1270:4},passive:{evasion:.01},description:'+1 Восприятие, ближний бой 5/100, хлеб и 4 дробовых патрона. Чутьё: +1% уклонения.'});
   Object.assign(BACKGROUNDS.scavenger,{items:{parts:2},passive:{maxWeight:1},description:'+1 Сила, 2 детали, старт на Свалке и связи с бандитами. Укладка груза: +1 кг к пределу веса.'});
   Object.assign(BACKGROUNDS.medic,{items:{medkit:1,bandage:2},passive:{healingBonus:.05},description:'+1 Интеллект, дополнительная аптечка и 2 бинта. Медицинский опыт: +5% лечения предметами.'});
-  function fresh(backgroundId='rookie') {
+  function fresh(backgroundId='rookie',kitId=null) {
     const state = {
       version: VERSION, backgroundId:BACKGROUNDS[backgroundId]?backgroundId:'rookie',
       mode: 'menu', playerName: DEFAULT_PLAYER_NAME,
@@ -73,13 +73,14 @@
     for(const [key,n] of Object.entries(background.attributes))state.attributes[key]+=n;
     Object.assign(state.weaponMastery,background.mastery);
     for(const [id,qty] of Object.entries(background.items)){const existing=state.inventory.find(row=>row.id===id);if(existing)existing.qty+=qty;else state.inventory.push(window.ZoneRPGItems.items[id].stackable?{id,qty}:{id,qty,instanceId:'item-'+state.nextItemInstance++});}
+    if(kitId&&window.ZoneRPGExpansion?.applyKit)window.ZoneRPGExpansion.applyKit(state,state.backgroundId,kitId);
     for(const [key,n] of Object.entries(background.reputation||{}))state.reputation[key]+=n;
     state.player.health=100+(state.attributes.endurance-2)*2;state.player.stamina=100+(state.attributes.endurance-2)*2;
     state.zoneStory=window.ZoneRPGZone.fresh();
     state.personalStory=window.ZoneRPGStories.fresh(state.backgroundId);
     state.worldState=window.ZoneRPGLiving.fresh(state.player.location);window.ZoneRPGShops.sync(state);
     window.ZoneRPGLiving.observe(state,state.player.location);
-    state.fieldJournal=window.ZoneRPGFieldJournal.fresh(state);for(const key of window.ZoneRPGFieldJournal.flags)state.worldFlags[key]=false;
+    state.fieldJournal=window.ZoneRPGFieldJournal.fresh(state);for(const key of window.ZoneRPGFieldJournal.flags)state.worldFlags[key]=false;if(window.ZoneRPGPendingName){const validated=validatePlayerName(window.ZoneRPGPendingName);if(validated.ok)state.playerName=validated.value;delete window.ZoneRPGPendingName;}
     return state;
   }
 
